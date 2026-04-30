@@ -108,48 +108,71 @@ export function ItemDetail({
         <p>{item.description}</p>
 
         {item.photos.length > 0 && (
-          <div className="carousel">
-            {item.photos.length > 1 && (
-              <div className="carousel-controls">
-                <button
-                  onClick={() =>
-                    setCurrentPhoto(
-                      (prev) =>
-                        (prev - 1 + item.photos.length) % item.photos.length,
-                    )
-                  }
-                >
-                  ‹
-                </button>
-                <span>
-                  {currentPhoto + 1} / {item.photos.length}
-                </span>
-                <button
-                  onClick={() =>
-                    setCurrentPhoto((prev) => (prev + 1) % item.photos.length)
-                  }
-                >
-                  ›
-                </button>
-              </div>
-            )}
-            <div className="carousel-image">
-              <img
-                src={item.photos[currentPhoto]?.cloudinaryUrl}
-                alt="Activity"
-              />
-              {isAdmin && (
-                <button
-                  className="delete-photo"
-                  onClick={() =>
-                    handleDeletePhoto(item.photos[currentPhoto]!.id)
-                  }
-                >
-                  ✕
-                </button>
+          <>
+            {/* Mobile carousel */}
+            <div className="carousel mobile-only">
+              {item.photos.length > 1 && (
+                <div className="carousel-controls">
+                  <button
+                    onClick={() =>
+                      setCurrentPhoto(
+                        (prev) =>
+                          (prev - 1 + item.photos.length) % item.photos.length,
+                      )
+                    }
+                  >
+                    ‹
+                  </button>
+                  <span>
+                    {currentPhoto + 1} / {item.photos.length}
+                  </span>
+                  <button
+                    onClick={() =>
+                      setCurrentPhoto((prev) => (prev + 1) % item.photos.length)
+                    }
+                  >
+                    ›
+                  </button>
+                </div>
               )}
+              <div className="carousel-image">
+                <img
+                  src={item.photos[currentPhoto]?.cloudinaryUrl}
+                  alt="Activity"
+                />
+                {isAdmin && (
+                  <button
+                    className="delete-photo"
+                    onClick={() =>
+                      handleDeletePhoto(item.photos[currentPhoto]!.id)
+                    }
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
+
+            {/* Tablet/Desktop staggered grid */}
+            <div className="photo-grid tablet-only">
+              {item.photos.map((photo, index) => (
+                <div
+                  key={photo.id}
+                  className={`photo-grid-item ${index % 2 === 0 ? "shift-up" : "shift-down"}`}
+                >
+                  <img src={photo.cloudinaryUrl} alt="Activity" />
+                  {isAdmin && (
+                    <button
+                      className="delete-photo"
+                      onClick={() => handleDeletePhoto(photo.id)}
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </>
         )}
 
         {isAdmin && (
