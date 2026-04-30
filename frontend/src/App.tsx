@@ -61,6 +61,7 @@ function App() {
     const valid = await api.verifyAdminKey(adminKey)
 
     if (!valid) {
+      alert("Incorrect Key")
       setIsAdmin(false)
     } else {
       setIsAdminTransitioning(true)
