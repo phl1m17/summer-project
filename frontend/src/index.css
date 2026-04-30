@@ -7,10 +7,20 @@
 
 body {
   font-family: "Shadows Into Light Two", cursive;
+  min-height: 100vh;
+  position: relative;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   background:
     url("/Background.png") bottom right -450px / auto 80% no-repeat,
     url("/Background.png") bottom left -380px / auto 67% no-repeat,
     linear-gradient(to bottom, #e2852e, #f5c857, #ffee91, #abe0f0);
-  background-attachment: fixed;
-  min-height: 100vh;
+  z-index: -1;
 }
