@@ -19,7 +19,14 @@ const seedCurrentYear = async () => {
 
 seedCurrentYear()
 
-app.use(cors())
+app.use(
+  cors({
+    origin: [
+      "https://summer-project-phl1m17s-projects.vercel.app",
+      "http://localhost:5173",
+    ],
+  }),
+)
 app.use(express.json())
 
 // Middleware to check admin key
