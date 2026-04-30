@@ -22,7 +22,10 @@ seedCurrentYear()
 app.use(
   cors({
     origin: [
+      "https://summer-project-sable.vercel.app",
       "https://summer-project-phl1m17s-projects.vercel.app",
+      "https://summer-project-git-main-phl1m17s-projects.vercel.app",
+      "https://summer.philm.dev",
       "http://localhost:5173",
     ],
   }),

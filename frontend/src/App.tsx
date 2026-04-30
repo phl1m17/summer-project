@@ -28,7 +28,7 @@ function App() {
 
   // Load years
   useEffect(() => {
-    fetch("http://localhost:3001/api/years")
+    fetch(`${import.meta.env.VITE_API_URL}/years`)
       .then((res) => res.json())
       .then((data) => {
         const yearValues = data.map((y: any) => y.value)
@@ -74,7 +74,7 @@ function App() {
 
   // Add year
   const addYear = async (year: number) => {
-    const res = await fetch("http://localhost:3001/api/years", {
+    const res = await fetch(`${import.meta.env.VITE_API_URL}/years`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -94,7 +94,7 @@ function App() {
 
   // Delete Year
   const deleteYear = async (year: number) => {
-    const res = await fetch(`http://localhost:3001/api/years/${year}`, {
+    const res = await fetch(`${import.meta.env.VITE_API_URL}/years/${year}`, {
       method: "DELETE",
       headers: { "x-admin-key": adminKey },
     })
