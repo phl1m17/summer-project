@@ -8,8 +8,8 @@
 body {
   font-family: "Shadows Into Light Two", cursive;
   background:
-    url("/Background.png") bottom 50px right -480px / auto 70% no-repeat,
-    url("/Background.png") bottom -50px left -480px / auto 67% no-repeat,
+    url("/Background.png") bottom 50px right -490px / auto 67% no-repeat,
+    url("/Background.png") bottom -50px left -455px / auto 67% no-repeat,
     linear-gradient(to bottom, #e2852e, #f5c857, #ffee91, #abe0f0);
   background-attachment: fixed;
   min-height: 100vh;
