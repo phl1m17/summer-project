@@ -188,3 +188,10 @@ footer a {
 .item-form {
   animation: fadeInDown 0.2s ease;
 }
+
+@media (min-width: 768px) {
+  /* tablet */
+  .app {
+    padding: 50px 50px 10px 50px;
+  }
+}

@@ -236,3 +236,17 @@ img {
 .item-actions-bottom .delete {
   background-color: #e17959;
 }
+
+@media (min-width: 768px) {
+  /* tablet */
+  .title-detail {
+    font-size: 50px;
+  }
+  .item-detail {
+    font-size: 30px;
+    padding: 10px 30px;
+  }
+  .chevron {
+    font-size: 25px;
+  }
+}
