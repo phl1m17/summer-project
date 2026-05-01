@@ -7,7 +7,6 @@ let currentRight = -480
 let currentLeft = -380
 let targetRight = -480
 let targetLeft = -380
-let rafId: number
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
@@ -21,7 +20,7 @@ const animate = () => {
   )
   document.documentElement.style.setProperty("--tree-left", `${currentLeft}px`)
 
-  rafId = requestAnimationFrame(animate)
+  requestAnimationFrame(animate)
 }
 
 const updateTrees = () => {
