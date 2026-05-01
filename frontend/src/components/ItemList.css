@@ -271,7 +271,7 @@ img {
   }
 
   .title-detail {
-    font-size: 50px;
+    font-size: 40px;
   }
 
   .item-detail {
@@ -285,5 +285,9 @@ img {
 
   .activity-date {
     font-size: 28px;
+  }
+
+  .item-list {
+    padding: 0px 15%;
   }
 }
