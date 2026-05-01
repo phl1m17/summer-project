@@ -14,17 +14,24 @@
 }
 
 .item-content {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.5s ease;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 1s cubic-bezier(0.4, 0, 0.2, 1);
   text-align: center;
+}
+
+.item-content-inner {
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
 .item-content.open {
-  max-height: 5000px;
+  grid-template-rows: 1fr;
+}
+
+.item-content.open .item-content-inner {
   animation: expandDown 0.4s ease;
 }
 
@@ -281,6 +288,10 @@ img {
 
   .chevron {
     font-size: 25px;
+  }
+
+  .chevron:hover {
+    cursor: pointer;
   }
 
   .activity-date {

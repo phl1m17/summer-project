@@ -105,110 +105,112 @@ export function ItemDetail({
       </div>
 
       <div className={`item-content ${isExpanded ? "open" : ""}`}>
-        <p>{item.description}</p>
+        <div className="item-content-inner">
+          <p>{item.description}</p>
 
-        {item.photos.length > 0 && (
-          <>
-            {/* Mobile carousel */}
-            <div className="carousel mobile-only">
-              {item.photos.length > 1 && (
-                <div className="carousel-controls">
-                  <button
-                    onClick={() =>
-                      setCurrentPhoto(
-                        (prev) =>
-                          (prev - 1 + item.photos.length) % item.photos.length,
-                      )
-                    }
-                  >
-                    ‹
-                  </button>
-                  <span>
-                    {currentPhoto + 1} / {item.photos.length}
-                  </span>
-                  <button
-                    onClick={() =>
-                      setCurrentPhoto((prev) => (prev + 1) % item.photos.length)
-                    }
-                  >
-                    ›
-                  </button>
-                </div>
-              )}
-              <div className="carousel-image">
-                <img
-                  src={item.photos[currentPhoto]?.cloudinaryUrl}
-                  alt="Activity"
-                />
-                {isAdmin && (
-                  <button
-                    className="delete-photo"
-                    onClick={() =>
-                      handleDeletePhoto(item.photos[currentPhoto]!.id)
-                    }
-                  >
-                    ✕
-                  </button>
+          {item.photos.length > 0 && (
+            <>
+              {/* Mobile carousel */}
+              <div className="mobile-only">
+                {item.photos.length > 1 && (
+                  <div className="carousel-controls">
+                    <button
+                      onClick={() =>
+                        setCurrentPhoto(
+                          (prev) =>
+                            (prev - 1 + item.photos.length) %
+                            item.photos.length,
+                        )
+                      }
+                    >
+                      ‹
+                    </button>
+                    <span>
+                      {currentPhoto + 1} / {item.photos.length}
+                    </span>
+                    <button
+                      onClick={() =>
+                        setCurrentPhoto(
+                          (prev) => (prev + 1) % item.photos.length,
+                        )
+                      }
+                    >
+                      ›
+                    </button>
+                  </div>
                 )}
-              </div>
-            </div>
-
-            {/* Tablet/Desktop staggered grid */}
-            <div className="photo-grid tablet-only">
-              {item.photos.map((photo, index) => (
-                <div
-                  key={photo.id}
-                  className={`photo-grid-item ${index % 2 === 0 ? "shift-up" : "shift-down"}`}
-                >
-                  <img src={photo.cloudinaryUrl} alt="Activity" />
+                <div className="carousel-image">
+                  <img
+                    src={item.photos[currentPhoto]?.cloudinaryUrl}
+                    alt="Activity"
+                  />
                   {isAdmin && (
                     <button
                       className="delete-photo"
-                      onClick={() => handleDeletePhoto(photo.id)}
+                      onClick={() =>
+                        handleDeletePhoto(item.photos[currentPhoto]!.id)
+                      }
                     >
                       ✕
                     </button>
                   )}
                 </div>
-              ))}
-            </div>
-          </>
-        )}
+              </div>
 
-        {isAdmin && (
-          <div className="item-actions">
-            <div className="item-actions-top">
-              <label className="upload-btn">
-                Upload files
-                <input
-                  type="file"
-                  accept="image/*,video/*"
-                  multiple
-                  onChange={handlePhotoUpload}
-                />
-              </label>
+              {/* Tablet/Desktop staggered grid */}
+              <div className="tablet-only">
+                {item.photos.map((photo) => (
+                  <div key={photo.id} className="photo-grid-item">
+                    <img src={photo.cloudinaryUrl} alt="Activity" />
+                    {isAdmin && (
+                      <button
+                        className="delete-photo"
+                        onClick={() => handleDeletePhoto(photo.id)}
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
 
-              <div className="item-date">
-                <label>Date:</label>
-                <input
-                  type="date"
-                  value={editingDate}
-                  onChange={(e) => {
-                    setEditingDate(e.target.value)
-                    setHasChanges(true)
-                  }}
-                />
+          {isAdmin && (
+            <div className="item-actions">
+              <div className="item-actions-top">
+                <label className="upload-btn">
+                  Upload files
+                  <input
+                    type="file"
+                    accept="image/*,video/*"
+                    multiple
+                    onChange={handlePhotoUpload}
+                  />
+                </label>
+
+                <div className="item-date">
+                  <label>Date:</label>
+                  <input
+                    type="date"
+                    value={editingDate}
+                    onChange={(e) => {
+                      setEditingDate(e.target.value)
+                      setHasChanges(true)
+                    }}
+                  />
+                </div>
+              </div>
+              <div className="item-actions-bottom">
+                {hasChanges && <button onClick={handleSave}>Save</button>}
+
+                <button onClick={() => onDelete(item.id)} className="delete">
+                  Delete Activity
+                </button>
               </div>
             </div>
-            <div className="item-actions-bottom">
-              {hasChanges && <button onClick={handleSave}>Save</button>}
-
-              <button onClick={() => onDelete(item.id)} className="delete">
-                Delete Activity
-              </button>
-            </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   )
