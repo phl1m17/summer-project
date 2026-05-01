@@ -5,19 +5,27 @@ import App from "./App.tsx"
 
 const updateTrees = () => {
   const scroll = window.scrollY
-  const maxScroll = document.body.scrollHeight - window.innerHeight
+  const maxScroll = Math.max(document.body.scrollHeight - window.innerHeight, 1)
   const progress = Math.min(scroll / maxScroll, 1)
 
-  const rightOffset = -450 + progress * 70
-  const leftOffset = -380 + progress * 20
+  const rightOffset = Math.max(-450 + progress * 80, -550)
+  const leftOffset = Math.min(-380 + progress * 20, -200)
 
   document.documentElement.style.setProperty("--tree-right", `${rightOffset}px`)
   document.documentElement.style.setProperty("--tree-left", `${leftOffset}px`)
 }
-
-// Set initial values
 document.documentElement.style.setProperty("--tree-right", "-450px")
 document.documentElement.style.setProperty("--tree-left", "-380px")
+
+let resizeTimer: ReturnType<typeof setTimeout>
+const observer = new ResizeObserver(() => {
+  clearTimeout(resizeTimer)
+  resizeTimer = setTimeout(() => {
+    updateTrees()
+  }, 500)
+})
+
+observer.observe(document.body)
 
 window.addEventListener("scroll", updateTrees, { passive: true })
 
