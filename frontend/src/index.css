@@ -11,13 +11,17 @@
   display: none; /* Chrome/Safari */
 }
 
+html {
+  height: 100%;
+}
+
 body {
   font-family: "Shadows Into Light Two", cursive;
-  min-height: 100vh;
+  min-height: 100%;
   position: relative;
 }
 
-body::before {
+html::before {
   content: "";
   position: fixed;
   top: 0;
@@ -29,5 +33,4 @@ body::before {
     url("/Background.png") bottom left var(--tree-left) / auto 67% no-repeat,
     linear-gradient(to bottom, #e2852e, #f5c857, #ffee91, #abe0f0);
   z-index: -1;
-  transition: background-position 0.3s ease-out;
 }
