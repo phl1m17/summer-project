@@ -25,8 +25,9 @@ body::before {
   width: 100%;
   height: 100%;
   background:
-    url("/Background.png") bottom right -450px / auto 80% no-repeat,
-    url("/Background.png") bottom left -380px / auto 67% no-repeat,
+    url("/Background.png") bottom right var(--tree-right) / auto 80% no-repeat,
+    url("/Background.png") bottom left var(--tree-left) / auto 67% no-repeat,
     linear-gradient(to bottom, #e2852e, #f5c857, #ffee91, #abe0f0);
   z-index: -1;
+  transition: background-position 0.3s ease-out;
 }
