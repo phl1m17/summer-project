@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { ChecklistItem } from "./types";
 import { ItemForm } from "./components/ItemForm";
 import { ItemList } from "./components/ItemList";
@@ -29,27 +29,50 @@ function App() {
   // Tabs
   const [activeTab, setActiveTab] = useState<"list" | "memories">("list");
 
+  // Loading
+  const [isLoading, setIsLoading] = useState(true);
+  const retryRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const startTime = useRef(Date.now());
+
   // Progress
   const completedCount = items.filter((item) => item.completed).length;
   const totalCount = items.length;
 
-  // Load years
+  // Initial load — retry until backend is up
   useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_URL}/years`)
-      .then((res) => res.json())
-      .then((data) => {
-        const yearValues = data.map((y: any) => y.value);
-        setYears(yearValues);
-        if (yearValues.length > 0 && !yearValues.includes(selectedYear!)) {
-          setSelectedYear(yearValues[0]);
-        }
-      })
-      .catch(console.error);
+    const fetchAll = () => {
+      fetch(`${import.meta.env.VITE_API_URL}/years`)
+        .then((res) => res.json())
+        .then((data) => {
+          const yearValues = data.map((y: any) => y.value);
+          setYears(yearValues);
+          const year = yearValues.includes(selectedYear!)
+            ? selectedYear!
+            : yearValues[0];
+          setSelectedYear(year);
+          return api.getItemsByYear(year);
+        })
+        .then((data) => {
+          setItems(data);
+          const elapsed = Date.now() - startTime.current;
+          const remaining = Math.max(0, 1000 - elapsed);
+          setTimeout(() => setIsLoading(false), remaining);
+        })
+        .catch(() => {
+          retryRef.current = setTimeout(fetchAll, 3000);
+        });
+    };
+
+    fetchAll();
+
+    return () => {
+      if (retryRef.current) clearTimeout(retryRef.current);
+    };
   }, []);
 
-  // Load items when year changes
+  // Reload items when year changes (after initial load)
   useEffect(() => {
-    if (selectedYear === null) return;
+    if (selectedYear === null || isLoading) return;
     api.getItemsByYear(selectedYear).then(setItems);
   }, [selectedYear]);
 
@@ -241,66 +264,74 @@ function App() {
         </div>
       </header>
 
-      <div className="progress-tabs">
-        {totalCount > 0 && (
-          <div className="progress-bar-container">
-            <div
-              className="progress-bar-fill"
-              style={{ width: `${(completedCount / totalCount) * 100}%` }}
-            />
-            <span className="progress-label">
-              {completedCount}/{totalCount}
-            </span>
-          </div>
-        )}
-
-        <div className="tabs">
-          <button
-            className={`tab ${activeTab === "list" ? "active" : ""}`}
-            onClick={() => setActiveTab("list")}
-          >
-            List
-          </button>
-          <button
-            className={`tab ${activeTab === "memories" ? "active" : ""}`}
-            onClick={() => setActiveTab("memories")}
-          >
-            Memories
-          </button>
+      {isLoading ? (
+        <div className="loading">
+          <div className="loading-wheel" />
         </div>
-      </div>
-
-      {activeTab === "list" ? (
-        <>
-          {isAdmin && (
-            <ItemForm className="fade-in" onSubmit={handleCreateItem} />
-          )}
-          <ItemList
-            items={items}
-            isAdmin={isAdmin}
-            expandedItems={expandedItems}
-            onToggle={toggleItem}
-            onUpdate={handleUpdateItem}
-            onDelete={handleDeleteItem}
-            onAddPhoto={handleAddPhoto}
-            onDeletePhoto={handleDeletePhoto}
-            adminKey={adminKey}
-          />
-        </>
       ) : (
-        <div className="memories-grid">
-          {items.flatMap((item) =>
-            item.photos.map((photo) => (
-              <div key={photo.id} className="memory-item">
-                <img src={photo.cloudinaryUrl} alt={item.title} />
-                <p>{item.title}</p>
+        <>
+          <div className="progress-tabs">
+            {totalCount > 0 && (
+              <div className="progress-bar-container">
+                <div
+                  className="progress-bar-fill"
+                  style={{ width: `${(completedCount / totalCount) * 100}%` }}
+                />
+                <span className="progress-label">
+                  {completedCount}/{totalCount}
+                </span>
               </div>
-            )),
+            )}
+
+            <div className="tabs">
+              <button
+                className={`tab ${activeTab === "list" ? "active" : ""}`}
+                onClick={() => setActiveTab("list")}
+              >
+                List
+              </button>
+              <button
+                className={`tab ${activeTab === "memories" ? "active" : ""}`}
+                onClick={() => setActiveTab("memories")}
+              >
+                Memories
+              </button>
+            </div>
+          </div>
+
+          {activeTab === "list" ? (
+            <>
+              {isAdmin && (
+                <ItemForm className="fade-in" onSubmit={handleCreateItem} />
+              )}
+              <ItemList
+                items={items}
+                isAdmin={isAdmin}
+                expandedItems={expandedItems}
+                onToggle={toggleItem}
+                onUpdate={handleUpdateItem}
+                onDelete={handleDeleteItem}
+                onAddPhoto={handleAddPhoto}
+                onDeletePhoto={handleDeletePhoto}
+                adminKey={adminKey}
+              />
+            </>
+          ) : (
+            <div className="memories-grid">
+              {items.flatMap((item) =>
+                item.photos.map((photo) => (
+                  <div key={photo.id} className="memory-item">
+                    <img src={photo.cloudinaryUrl} alt={item.title} />
+                    <p>{item.title}</p>
+                  </div>
+                )),
+              )}
+              {items.every((item) => item.photos.length === 0) && (
+                <p className="no-memories">No photos yet this year ☀️</p>
+              )}
+            </div>
           )}
-          {items.every((item) => item.photos.length === 0) && (
-            <p className="no-memories">No photos yet this year ☀️</p>
-          )}
-        </div>
+        </>
       )}
 
       <footer>
