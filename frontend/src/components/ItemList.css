@@ -102,14 +102,22 @@ input[type="checkbox"]:checked + label::after {
 
 .chevron {
   display: inline-block;
-  transform: rotate(-180deg);
+  transform: rotate(0deg);
+  transform-origin: center;
   transition: transform 0.3s ease;
   font-size: 10px;
   align-self: center;
+  line-height: 1;
 }
 
 .chevron.open {
-  transform: rotate(0deg);
+  transform: rotate(180deg);
+  padding-bottom: 5px;
+}
+
+.chevron:hover,
+.chevron.open:hover {
+  cursor: pointer;
 }
 
 .photo {
@@ -143,8 +151,10 @@ img {
 .header-right {
   display: flex;
   flex-direction: row;
+  justify-content: center;
   align-items: center;
   gap: 10px;
+  padding-right: 5px;
 }
 
 .activity-date {
@@ -288,10 +298,6 @@ img {
 
   .chevron {
     font-size: 25px;
-  }
-
-  .chevron:hover {
-    cursor: pointer;
   }
 
   .activity-date {

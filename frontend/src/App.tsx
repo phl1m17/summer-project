@@ -301,6 +301,9 @@ function App() {
 
           {activeTab === "list" ? (
             <>
+              {items.length === 0 && (
+                <p className="no-memories">No plans yet this year</p>
+              )}
               {isAdmin && (
                 <ItemForm className="fade-in" onSubmit={handleCreateItem} />
               )}
@@ -317,19 +320,21 @@ function App() {
               />
             </>
           ) : (
-            <div className="memories-grid">
-              {items.flatMap((item) =>
-                item.photos.map((photo) => (
-                  <div key={photo.id} className="memory-item">
-                    <img src={photo.cloudinaryUrl} alt={item.title} />
-                    <p>{item.title}</p>
-                  </div>
-                )),
-              )}
+            <>
               {items.every((item) => item.photos.length === 0) && (
-                <p className="no-memories">No photos yet this year ☀️</p>
+                <p className="no-memories">No photos yet this year</p>
               )}
-            </div>
+              <div className="memories-grid">
+                {items.flatMap((item) =>
+                  item.photos.map((photo) => (
+                    <div key={photo.id} className="memory-item">
+                      <img src={photo.cloudinaryUrl} alt={item.title} />
+                      <p>{item.title}</p>
+                    </div>
+                  )),
+                )}
+              </div>
+            </>
           )}
         </>
       )}

@@ -134,7 +134,7 @@ export function ItemDetail({
                 {formatDate(item.activityDate)}
               </span>
             )}
-            <span className={`chevron ${isExpanded ? "open" : ""}`}>▵</span>
+            <span className={`chevron ${isExpanded ? "open" : ""}`}>▼</span>
           </div>
         </div>
       </div>

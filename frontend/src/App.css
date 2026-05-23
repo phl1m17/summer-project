@@ -37,6 +37,10 @@ header {
   font-family: "Shadows Into Light Two", cursive;
 }
 
+.year-button:hover {
+  cursor: pointer;
+}
+
 .header-title h1,
 .year-button {
   font-size: 8vw;
@@ -49,6 +53,10 @@ header {
   align-items: center;
   justify-content: right;
   gap: 10px;
+}
+
+.header-admin button:hover {
+  cursor: pointer;
 }
 
 .header-admin input {
@@ -120,6 +128,10 @@ header {
   gap: 10px;
   animation: dropdownOpen 0.4s ease;
   transform-origin: top center;
+}
+
+.dropdown-options div:hover {
+  cursor: pointer;
 }
 
 @keyframes dropdownOpen {
@@ -269,7 +281,6 @@ footer a {
   text-align: center;
   color: white;
   font-size: 5vw;
-  margin-top: 20px;
 }
 
 .loading {
