@@ -9,8 +9,8 @@
   padding: 5px 10px 10px 10px;
   border-radius: 10px;
   color: rgb(3, 3, 32);
-  font-weight: 100;
   box-shadow: 2px 2px 1px #00000061;
+  font-weight: 100;
 }
 
 .item-content {
@@ -301,4 +301,82 @@ img {
   .item-list {
     padding: 0px 15%;
   }
+}
+.edit-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 8px;
+}
+
+.edit-title {
+  font-family: "Shadows Into Light Two", cursive;
+  font-size: 4.5vw;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 4px 8px;
+  outline: none;
+  width: 100%;
+}
+
+.edit-description {
+  font-family: "Shadows Into Light Two", cursive;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 4px 8px;
+  outline: none;
+  width: 100%;
+  resize: none;
+}
+
+.edit-buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.save-edit {
+  background-color: #81f67d;
+  border: none;
+  border-radius: 8px;
+  padding: 4px 16px;
+  cursor: pointer;
+}
+
+.cancel-edit {
+  background-color: #ccc;
+  border: none;
+  border-radius: 8px;
+  padding: 4px 16px;
+  cursor: pointer;
+}
+
+.edit-btn {
+  width: 50%;
+  background-color: #7db6f6;
+  border: none;
+  border-radius: 8px;
+  padding: 4px;
+  cursor: pointer;
+}
+
+.upload-progress-bar {
+  height: 6px;
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 0 8px;
+}
+
+.upload-progress-fill {
+  height: 100%;
+  background: #ca9243;
+  border-radius: 10px;
+  transition: width 0.3s ease;
+}
+
+.upload-btn.uploading {
+  opacity: 0.7;
+  cursor: not-allowed;
 }

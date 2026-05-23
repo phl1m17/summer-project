@@ -5,6 +5,7 @@
   padding: 15px 15px 5px 15px;
   gap: 20px;
 }
+
 header {
   display: flex;
   flex-direction: column;
@@ -153,11 +154,6 @@ header {
   border-radius: 15px;
 }
 
-.header-bottom-line {
-  height: 1px;
-  background-color: white;
-}
-
 footer {
   margin-top: auto;
   display: flex;
@@ -189,9 +185,111 @@ footer a {
   animation: fadeInDown 0.2s ease;
 }
 
+.progress-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.progress-bar-container {
+  position: relative;
+  background: rgba(255, 255, 255, 0.4);
+  border-radius: 20px;
+  height: 10px;
+  overflow: visible;
+  margin-bottom: 5px;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: #25c520;
+  border-radius: 20px;
+  transition: width 0.5s ease;
+}
+
+.progress-label {
+  position: absolute;
+  right: 0;
+  top: -18px;
+  font-size: 11px;
+  color: white;
+  opacity: 0.8;
+}
+
+.tabs {
+  display: flex;
+  flex-direction: row;
+  padding-bottom: 5px;
+}
+.tab {
+  flex: 1;
+  text-align: center;
+  background: none;
+  border: none;
+  outline: none;
+  color: rgba(255, 255, 255, 0.6);
+  font-family: "Shadows Into Light Two", cursive;
+  font-size: 5vw;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.2s ease;
+}
+.tab.active {
+  color: white;
+  border-bottom: 2px solid white;
+}
+
+.memories-grid {
+  column-count: 2;
+  column-gap: 10px;
+}
+
+.memory-item {
+  break-inside: avoid;
+  margin-bottom: 10px;
+  position: relative;
+}
+
+.memory-item img {
+  width: 100%;
+  border-radius: 8px;
+  object-fit: cover;
+  display: block;
+}
+
+.memory-item p {
+  text-align: center;
+  font-size: 3vw;
+  color: rgb(3, 3, 32);
+  margin-top: 4px;
+}
+
+.no-memories {
+  text-align: center;
+  color: white;
+  font-size: 5vw;
+  margin-top: 20px;
+}
+
 @media (min-width: 768px) {
-  /* tablet */
   .app {
     padding: 50px 50px 10px 50px;
+  }
+
+  .tab {
+    font-size: 28px;
+  }
+
+  .memories-grid {
+    column-count: 3;
+  }
+
+  .memory-item p {
+    font-size: 16px;
+  }
+
+  .no-memories {
+    font-size: 24px;
   }
 }

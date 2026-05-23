@@ -1,79 +1,84 @@
-import { useState, useEffect } from "react"
-import type { ChecklistItem } from "./types"
-import { ItemForm } from "./components/ItemForm"
-import { ItemList } from "./components/ItemList"
-import * as api from "./api"
-import "./App.css"
+import { useState, useEffect } from "react";
+import type { ChecklistItem } from "./types";
+import { ItemForm } from "./components/ItemForm";
+import { ItemList } from "./components/ItemList";
+import * as api from "./api";
+import "./App.css";
 
 function App() {
   // Admin
   const [adminKey, setAdminKey] = useState(
     () => localStorage.getItem("adminKey") || "",
-  )
-  const [isAdmin, setIsAdmin] = useState(false)
-  const [showAdminInput, setShowAdminInput] = useState(false)
-  const [buttonKey, setButtonKey] = useState(0)
-  const [isAdminTransitioning, setIsAdminTransitioning] = useState(false)
+  );
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [showAdminInput, setShowAdminInput] = useState(false);
+  const [buttonKey, setButtonKey] = useState(0);
+  const [isAdminTransitioning, setIsAdminTransitioning] = useState(false);
 
   // Years
   const [selectedYear, setSelectedYear] = useState<number | null>(
     new Date().getFullYear(),
-  )
-  const [years, setYears] = useState<number[]>([])
-  const [isYearOpen, setIsYearOpen] = useState(false)
+  );
+  const [years, setYears] = useState<number[]>([]);
+  const [isYearOpen, setIsYearOpen] = useState(false);
 
   // Items
-  const [items, setItems] = useState<ChecklistItem[]>([])
-  const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set())
+  const [items, setItems] = useState<ChecklistItem[]>([]);
+  const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set());
+
+  // Tabs
+  const [activeTab, setActiveTab] = useState<"list" | "memories">("list");
+
+  // Progress
+  const completedCount = items.filter((item) => item.completed).length;
+  const totalCount = items.length;
 
   // Load years
   useEffect(() => {
     fetch(`${import.meta.env.VITE_API_URL}/years`)
       .then((res) => res.json())
       .then((data) => {
-        const yearValues = data.map((y: any) => y.value)
-        setYears(yearValues)
+        const yearValues = data.map((y: any) => y.value);
+        setYears(yearValues);
         if (yearValues.length > 0 && !yearValues.includes(selectedYear!)) {
-          setSelectedYear(yearValues[0])
+          setSelectedYear(yearValues[0]);
         }
       })
-      .catch(console.error)
-  }, [])
+      .catch(console.error);
+  }, []);
 
   // Load items when year changes
   useEffect(() => {
-    if (selectedYear === null) return
-    api.getItemsByYear(selectedYear).then(setItems)
-  }, [selectedYear])
+    if (selectedYear === null) return;
+    api.getItemsByYear(selectedYear).then(setItems);
+  }, [selectedYear]);
 
   // Persist admin key
   useEffect(() => {
-    localStorage.setItem("adminKey", adminKey)
-  }, [adminKey])
+    localStorage.setItem("adminKey", adminKey);
+  }, [adminKey]);
 
-  // Verify admin ONLY when user clicks save
   const handleSaveKey = async () => {
     if (!adminKey) {
-      setIsAdmin(false)
-      return
+      setIsAdmin(false);
+      return;
     }
 
-    const valid = await api.verifyAdminKey(adminKey)
+    const valid = await api.verifyAdminKey(adminKey);
 
     if (!valid) {
-      alert("Incorrect Key")
-      setIsAdmin(false)
+      alert("Incorrect Key");
+      setIsAdmin(false);
     } else {
-      setIsAdminTransitioning(true)
-      setShowAdminInput(false)
+      setIsAdminTransitioning(true);
+      setShowAdminInput(false);
       setTimeout(() => {
-        setIsAdmin(true)
-        setIsAdminTransitioning(false)
-      }, 200)
+        setIsAdmin(true);
+        setIsAdminTransitioning(false);
+      }, 200);
     }
-  }
+  };
 
-  // Add year
   const addYear = async (year: number) => {
     const res = await fetch(`${import.meta.env.VITE_API_URL}/years`, {
       method: "POST",
@@ -82,41 +87,39 @@ function App() {
         "x-admin-key": adminKey,
       },
       body: JSON.stringify({ value: year }),
-    })
+    });
 
-    if (!res.ok) return
+    if (!res.ok) return;
 
-    const newYear = await res.json()
+    const newYear = await res.json();
 
     setYears((prev) =>
       prev.includes(newYear.value) ? prev : [...prev, newYear.value].sort(),
-    )
-  }
+    );
+  };
 
-  // Delete Year
   const deleteYear = async (year: number) => {
     const res = await fetch(`${import.meta.env.VITE_API_URL}/years/${year}`, {
       method: "DELETE",
       headers: { "x-admin-key": adminKey },
-    })
-    if (!res.ok) return
-    setYears((prev) => prev.filter((y) => y !== year))
+    });
+    if (!res.ok) return;
+    setYears((prev) => prev.filter((y) => y !== year));
     if (selectedYear === year) {
-      setSelectedYear(years[0] ?? null)
+      setSelectedYear(years[0] ?? null);
     }
-  }
+  };
 
-  // CRUD
   const handleCreateItem = async (title: string, description: string) => {
-    if (selectedYear === null) return
+    if (selectedYear === null) return;
     const newItem = await api.createItem(
       adminKey,
       title,
       description,
       selectedYear,
-    )
-    setItems((prev) => [...prev, newItem])
-  }
+    );
+    setItems((prev) => [...prev, newItem]);
+  };
 
   const handleUpdateItem = async (
     id: number,
@@ -126,39 +129,38 @@ function App() {
       ...updates,
       description:
         updates.description === null ? undefined : updates.description,
-    }
+    };
 
-    const updated = await api.updateItem(adminKey, id, cleanedUpdates)
-
-    setItems((prev) => prev.map((item) => (item.id === id ? updated : item)))
-  }
+    const updated = await api.updateItem(adminKey, id, cleanedUpdates);
+    setItems((prev) => prev.map((item) => (item.id === id ? updated : item)));
+  };
 
   const handleDeleteItem = async (id: number) => {
-    await api.deleteItem(adminKey, id)
-    setItems((prev) => prev.filter((item) => item.id !== id))
-  }
+    await api.deleteItem(adminKey, id);
+    setItems((prev) => prev.filter((item) => item.id !== id));
+  };
 
   const handleAddPhoto = async (itemId: number, cloudinaryUrl: string) => {
-    await api.addPhoto(adminKey, itemId, cloudinaryUrl)
+    await api.addPhoto(adminKey, itemId, cloudinaryUrl);
     if (selectedYear !== null) {
-      const updated = await api.getItemsByYear(selectedYear)
-      setItems(updated)
+      const updated = await api.getItemsByYear(selectedYear);
+      setItems(updated);
     }
-  }
+  };
 
   const handleDeletePhoto = async (_itemId: number, photoId: number) => {
-    await api.deletePhoto(adminKey, photoId)
-    const updated = await api.getItemsByYear(selectedYear!)
-    setItems(updated)
-  }
+    await api.deletePhoto(adminKey, photoId);
+    const updated = await api.getItemsByYear(selectedYear!);
+    setItems(updated);
+  };
 
   const toggleItem = (id: number) => {
     setExpandedItems((prev) => {
-      const newSet = new Set(prev)
-      newSet.has(id) ? newSet.delete(id) : newSet.add(id)
-      return newSet
-    })
-  }
+      const newSet = new Set(prev);
+      newSet.has(id) ? newSet.delete(id) : newSet.add(id);
+      return newSet;
+    });
+  };
 
   return (
     <div className="app">
@@ -180,8 +182,8 @@ function App() {
                     <div
                       key={year}
                       onClick={() => {
-                        setSelectedYear(year)
-                        setIsYearOpen(false)
+                        setSelectedYear(year);
+                        setIsYearOpen(false);
                       }}
                     >
                       {year}
@@ -196,8 +198,8 @@ function App() {
             <button
               key={buttonKey}
               onClick={() => {
-                setShowAdminInput(!showAdminInput)
-                setButtonKey((prev) => prev + 1)
+                setShowAdminInput(!showAdminInput);
+                setButtonKey((prev) => prev + 1);
               }}
             >
               <span className="material-icons">
@@ -210,8 +212,8 @@ function App() {
                 placeholder="Admin Key"
                 value={adminKey}
                 onChange={(e) => {
-                  setAdminKey(e.target.value)
-                  setIsAdmin(false)
+                  setAdminKey(e.target.value);
+                  setIsAdmin(false);
                 }}
                 onKeyDown={(e) => e.key === "Enter" && handleSaveKey()}
                 autoFocus
@@ -219,8 +221,8 @@ function App() {
             )}
           </div>
         </div>
+
         <div className={`header-bottom ${isAdmin ? "admin" : ""}`}>
-          {/* Add next year */}
           {isAdmin && (
             <div
               className={`header-bottom ${isAdminTransitioning ? "fade-in" : ""}`}
@@ -239,19 +241,68 @@ function App() {
         </div>
       </header>
 
-      {isAdmin && <ItemForm className="fade-in" onSubmit={handleCreateItem} />}
+      <div className="progress-tabs">
+        {totalCount > 0 && (
+          <div className="progress-bar-container">
+            <div
+              className="progress-bar-fill"
+              style={{ width: `${(completedCount / totalCount) * 100}%` }}
+            />
+            <span className="progress-label">
+              {completedCount}/{totalCount}
+            </span>
+          </div>
+        )}
 
-      <ItemList
-        items={items}
-        isAdmin={isAdmin}
-        expandedItems={expandedItems}
-        onToggle={toggleItem}
-        onUpdate={handleUpdateItem}
-        onDelete={handleDeleteItem}
-        onAddPhoto={handleAddPhoto}
-        onDeletePhoto={handleDeletePhoto}
-        adminKey={adminKey}
-      />
+        <div className="tabs">
+          <button
+            className={`tab ${activeTab === "list" ? "active" : ""}`}
+            onClick={() => setActiveTab("list")}
+          >
+            List
+          </button>
+          <button
+            className={`tab ${activeTab === "memories" ? "active" : ""}`}
+            onClick={() => setActiveTab("memories")}
+          >
+            Memories
+          </button>
+        </div>
+      </div>
+
+      {activeTab === "list" ? (
+        <>
+          {isAdmin && (
+            <ItemForm className="fade-in" onSubmit={handleCreateItem} />
+          )}
+          <ItemList
+            items={items}
+            isAdmin={isAdmin}
+            expandedItems={expandedItems}
+            onToggle={toggleItem}
+            onUpdate={handleUpdateItem}
+            onDelete={handleDeleteItem}
+            onAddPhoto={handleAddPhoto}
+            onDeletePhoto={handleDeletePhoto}
+            adminKey={adminKey}
+          />
+        </>
+      ) : (
+        <div className="memories-grid">
+          {items.flatMap((item) =>
+            item.photos.map((photo) => (
+              <div key={photo.id} className="memory-item">
+                <img src={photo.cloudinaryUrl} alt={item.title} />
+                <p>{item.title}</p>
+              </div>
+            )),
+          )}
+          {items.every((item) => item.photos.length === 0) && (
+            <p className="no-memories">No photos yet this year ☀️</p>
+          )}
+        </div>
+      )}
+
       <footer>
         <p>
           Made by{" "}
@@ -261,7 +312,7 @@ function App() {
         </p>
       </footer>
     </div>
-  )
+  );
 }
 
-export default App
+export default App;
