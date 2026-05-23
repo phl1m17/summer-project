@@ -13,14 +13,15 @@
 
 html {
   height: 100%;
-  overscroll-behavior: none;
+  overflow: hidden;
 }
 
 body {
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   font-family: "Shadows Into Light Two", cursive;
-  min-height: 100%;
   position: relative;
-  overscroll-behavior: none;
 }
 
 html::before {
